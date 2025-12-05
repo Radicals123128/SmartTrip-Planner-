@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Analysis - SmartTrip Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+</head>
+<body>
+    <header class="page-header">
+        <div class="container">
+            <h1>Algorithm Analysis</h1>
+            <p>Detailed breakdown of how the SmartTrip Planner optimization works</p>
+            <a href="/optimizer" class="back-link">← Back to Optimizer</a>
+        </div>
+    </header>
+    
+    <main class="container">
+        <section class="analysis-section">
+            <div id="analysis-container">
+                <p>Loading analysis data...</p>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+        // Get analysis ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const analysisId = urlParams.get('id') || '{{ analysis_id }}';
+        
+        if (analysisId) {
+            // Fetch analysis data from backend
+            fetch(`/api/analysis/${analysisId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById('analysis-container').innerHTML = 
+                        `<p>Error: ${data.error}</p>`;
+                } else {
+                    displayAnalysis(data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('analysis-container').innerHTML = 
+                    '<p>Error loading analysis data. Please try again.</p>';
+            });
+        } else {
+            document.getElementById('analysis-container').innerHTML = 
+                '<p>No analysis ID provided.</p>';
+        }
+        
+        // Function to display analysis
+        function displayAnalysis(analysis) {
+            let html = `
+            <div class="analysis-content">
+                <h2>Algorithm Analysis</h2>
+                ${generateAlgorithmInfoHTML(analysis)}
+                ${generateInputParametersHTML(analysis)}
+                ${generateLiveVisualizationHTML(analysis)}
+                ${generateStepByStepAnalysisHTML(analysis)}
+                ${generateVisualizationChartsHTML(analysis)}
+            </div>`;
+            
+            document.getElementById('analysis-container').innerHTML = html;
+        }
+        
+        // Function to generate algorithm information HTML
+        function generateAlgorithmInfoHTML(analysis) {
+            const algo = analysis.algorithm;
+            let html = `
+            <div class="algorithm-info">
+                <h3>Algorithm Used: ${algo.name}</h3>
+                <div class="algorithm-details">
+                    <p><strong>Description:</strong> ${algo.description}</p>
+                    
+                    <div class="complexity-info">
+                        <h4>Complexity Analysis</h4>
+                        <p><strong>Time Complexity:</strong> ${algo.complexity.time}</p>
+                        <p><strong>Space Complexity:</strong> ${algo.complexity.space}</p>
+                    </div>
+                    
+                    <div class="steps-info">
+                        <h4>Algorithm Steps</h4>
+                        <ol>`;
+            
+            algo.steps_explanation.forEach(step => {
+                html += `<li>${step}</li>`;
+            });
+            
+            html += `
+                        </ol>
+                    </div>
+                </div>
+            </div>`;
+            
+            return html;
+        }
+        
+        // Function to generate input parameters HTML
+        function generateInputParametersHTML(analysis) {
+            return `
+            <div class="input-parameters">
+                <h3>Input Parameters</h3>
+                <p><strong>Budget:</strong> ₹${analysis.input_params.budget}</p>
+                <p><strong>Days:</strong> ${analysis.input_params.days}</p>
+                <p><strong>Preferences:</strong> ${analysis.input_params.preferences.join(', ') || 'None'}</p>
+            </div>`;
+        }
+        
+        // Function to generate live visualization HTML
+        function generateLiveVisualizationHTML(analysis) {
+            return `
+            <div class="live-visualization">
+                <h3>Live Algorithm Visualization</h3>
+                <div class="visualization-container">
+                    <div class="algorithm-flow">
+                        <div class="flow-step active" id="step-1">
+                            <div class="step-icon">1</div>
+                            <div class="step-title">Budget Filtering</div>
+                            <div class="step-description">Filtering packages within budget constraints</div>
+                        </div>
+                        <div class="flow-step" id="step-2">
+                            <div class="step-icon">2</div>
+                            <div class="step-title">Value Scoring</div>
+                            <div class="step-description">Calculating value scores for each package</div>
+                        </div>
+                        <div class="flow-step" id="step-3">
+                            <div class="step-icon">3</div>
+                            <div class="step-title">Sorting</div>
+                            <div class="step-description">Sorting packages by value score</div>
+                        </div>
+                        <div class="flow-step" id="step-4">
+                            <div class="step-icon">4</div>
+                            <div class="step-title">Preference Matching</div>
+                            <div class="step-description">Applying preference filters (if any)</div>
+                        </div>
+                        <div class="flow-step" id="step-5">
+                            <div class="step-icon">5</div>
+                            <div class="step-title">Final Selection</div>
+                            <div class="step-description">Selecting top packages</div>
+                        </div>
+                    </div>
+                    
+                    <div class="visualization-content">
+                        <div class="visualization-stage" id="stage-1">
+                            <h4>Budget Filtering Process</h4>
+                            <p>The algorithm first filters out packages that exceed the user's budget of ₹${analysis.input_params.budget} for ${analysis.input_params.days} days.</p>
+                            <div class="packages-grid">
+                                ${generateFilteredPackagesHTML(analysis)}
+                            </div>
+                        </div>
+                        
+                        <div class="visualization-stage" id="stage-2" style="display: none;">
+                            <h4>Value Scoring Calculation</h4>
+                            <p>Each affordable package is assigned a value score using the formula: (Rating × 100) - (Price per Day ÷ 10)</p>
+                            <div class="scoring-details">
+                                ${generateValueScoringHTML(analysis)}
+                            </div>
+                        </div>
+                        
+                        <div class="visualization-stage" id="stage-3" style="display: none;">
+                            <h4>Sorting by Value Score</h4>
+                            <p>Packages are sorted in descending order of value score to prioritize the best options.</p>
+                            <div class="sorting-visualization">
+                                ${generateSortingVisualizationHTML(analysis)}
+                            </div>
+                        </div>
+                        
+                        <div class="visualization-stage" id="stage-4" style="display: none;">
+                            <h4>Preference Matching</h4>
+                            ${analysis.input_params.preferences.length > 0 ? 
+                                `<p>Filtering packages that match the selected activities: ${analysis.input_params.preferences.join(', ')}</p>` :
+                                `<p>No preferences selected. All affordable packages are considered.</p>`
+                            }
+                            <div class="preference-matching">
+                                ${generatePreferenceMatchingHTML(analysis)}
+                            </div>
+                        </div>
+                        
+                        <div class="visualization-stage" id="stage-5" style="display: none;">
+                            <h4>Final Package Selection</h4>
+                            <p>The top packages with the highest value scores are selected as recommendations.</p>
+                            <div class="final-selection">
+                                ${generateFinalSelectionHTML(analysis)}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-controls">
+                        <button class="nav-btn" id="prev-btn" onclick="navigateStep(-1)" disabled>Previous</button>
+                        <button class="nav-btn" id="next-btn" onclick="navigateStep(1)">Next Step</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+        
+        // Function to generate filtered packages HTML
+        function generateFilteredPackagesHTML(analysis) {
+            if (!analysis.steps[0] || !analysis.steps[0].details) return '<p>No data available</p>';
+            
+            let html = '';
+            analysis.steps[0].details.forEach(detail => {
+                html += `
+                <div class="package-card ${detail.within_budget ? 'affordable' : 'expensive'}">
+                    <div class="package-name">${detail.destination}</div>
+                    <div class="total-cost">Total Cost: ₹${detail.total_cost}</div>
+                    <div class="package-status ${detail.within_budget ? 'within-budget' : 'exceeds-budget'}">
+                        ${detail.within_budget ? '✓ Within Budget' : '✗ Exceeds Budget'}
+                    </div>
+                </div>`;
+            });
+            return html;
+        }
+        
+        // Function to generate value scoring HTML
+        function generateValueScoringHTML(analysis) {
+            if (!analysis.steps[1] || !analysis.steps[1].details) return '<p>No data available</p>';
+            
+            let html = '<div class="scoring-grid">';
+            analysis.steps[1].details.forEach(detail => {
+                html += `
+                <div class="scoring-item">
+                    <div class="package-name">${detail.destination}</div>
+                    <div class="scoring-formula">${detail.formula}</div>
+                    <div class="value-score">Value Score: ${detail.value_score}</div>
+                </div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+        
+        // Function to generate sorting visualization HTML
+        function generateSortingVisualizationHTML(analysis) {
+            if (!analysis.sorted_packages || analysis.sorted_packages.length === 0) return '<p>No packages to sort</p>';
+            
+            let html = '<div class="sorting-list">';
+            analysis.sorted_packages.forEach((pkg, index) => {
+                html += `
+                <div class="sorted-item">
+                    <div class="rank">#${index + 1}</div>
+                    <div class="package-name">${pkg.name}</div>
+                    <div class="value-score">Value Score: ${pkg.value_score}</div>
+                </div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+        
+        // Function to generate preference matching HTML
+        function generatePreferenceMatchingHTML(analysis) {
+            if (!analysis.steps[2] || !analysis.steps[2].details) {
+                return '<p>No preference matching data available</p>';
+            }
+            
+            let html = '<div class="matching-grid">';
+            analysis.steps[2].details.forEach(detail => {
+                html += `
+                <div class="matching-item">
+                    <div class="package-name">${detail.destination}</div>
+                    <div class="matching-activities">
+                        Matching Activities: ${detail.matching_activities.join(', ') || 'None'}
+                    </div>
+                    <div class="match-status ${detail.match_found ? 'match-found' : 'no-match'}">
+                        ${detail.match_found ? '✓ Match Found' : '✗ No Match'}
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+        
+        // Function to generate final selection HTML
+        function generateFinalSelectionHTML(analysis) {
+            if (!analysis.final_packages || analysis.final_packages.length === 0) {
+                return '<p class="no-packages">No packages match your criteria</p>';
+            }
+            
+            let html = '<div class="selection-grid">';
+            analysis.final_packages.forEach(pkg => {
+                html += `
+                <div class="selected-package">
+                    <div class="rank">#${pkg.rank}</div>
+                    <div class="package-name">${pkg.name}</div>
+                    <div class="package-details">
+                        <div class="value-score">Value Score: ${pkg.value_score}</div>
+                        <div class="total-cost">Total Cost: ₹${pkg.total_cost}</div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+        
+        // Navigation function for step-by-step visualization
+        let currentStep = 1;
+        const totalSteps = 5;
+        
+        function navigateStep(direction) {
+            // Update current step
+            currentStep += direction;
+            
+            // Ensure current step is within bounds
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+            
+            // Update UI
+            updateVisualization(currentStep);
+            
+            // Update button states
+            document.getElementById('prev-btn').disabled = currentStep === 1;
+            document.getElementById('next-btn').disabled = currentStep === totalSteps;
+        }
+        
+        function updateVisualization(step) {
+            // Update active flow step
+            for (let i = 1; i <= totalSteps; i++) {
+                const flowStep = document.getElementById(`step-${i}`);
+                if (i === step) {
+                    flowStep.classList.add('active');
+                } else {
+                    flowStep.classList.remove('active');
+                }
+            }
+            
+            // Show/hide visualization stages
+            for (let i = 1; i <= totalSteps; i++) {
+                const stage = document.getElementById(`stage-${i}`);
+                if (i === step) {
+                    stage.style.display = 'block';
+                } else {
+                    stage.style.display = 'none';
+                }
+            }
+        }
+        
+        // Function to generate step-by-step analysis HTML
+        function generateStepByStepAnalysisHTML(analysis) {
+            let html = '<div class="algorithm-steps"><h3>Step-by-Step Analysis</h3>';
+            
+            analysis.steps.forEach(step => {
+                html += `
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">Step ${step.step}</span>
+                        <h4>${step.title}</h4>
+                    </div>
+                    <p class="step-description">${step.description}</p>
+                    <p class="step-result"><strong>Result:</strong> ${step.result}</p>`;
+                
+                if (step.details && step.details.length > 0) {
+                    html += '<div class="step-details">';
+                    step.details.forEach(detail => {
+                        html += '<div class="detail-item">';
+                        
+                        if (step.step === 1) {
+                            // Budget filtering step
+                            html += `
+                            <div class="detail-content">
+                                <span class="destination-name">${detail.destination}</span>
+                                <span class="cost">Total Cost: ₹${detail.total_cost}</span>
+                                <span class="status ${detail.within_budget ? 'success' : 'error'}">
+                                    ${detail.within_budget ? '✓ Within Budget' : '✗ Exceeds Budget'}
+                                </span>
+                            </div>`;
+                        } else if (step.step === 2) {
+                            // Value scoring step
+                            html += `
+                            <div class="detail-content">
+                                <span class="destination-name">${detail.destination}</span>
+                                <span class="formula">${detail.formula}</span>
+                                <span class="value-score">Value Score: ${detail.value_score}</span>
+                            </div>`;
+                        } else if (step.step === 3) {
+                            // Preference matching step
+                            html += `
+                            <div class="detail-content">
+                                <span class="destination-name">${detail.destination}</span>
+                                <span class="matching">Matching Activities: ${detail.matching_activities.join(', ') || 'None'}</span>
+                                <span class="status ${detail.match_found ? 'success' : 'error'}">
+                                    ${detail.match_found ? '✓ Match Found' : '✗ No Match'}
+                                </span>
+                            </div>`;
+                        }
+                        
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+            });
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // Function to generate visualization charts HTML
+        function generateVisualizationChartsHTML(analysis) {
+            let html = '<div class="visualization-section"><h3>Visualization Charts</h3>';
+            
+            // Value Score Comparison
+            html += '<div class="chart-container"><h4>Value Score Comparison</h4><div class="bar-chart">';
+            
+            if (analysis.sorted_packages.length > 0) {
+                const maxScore = Math.max(...analysis.sorted_packages.map(p => p.value_score), 10);
+                analysis.sorted_packages.forEach(pkg => {
+                    const percentage = (pkg.value_score / maxScore) * 100;
+                    html += `
+                    <div class="bar-item">
+                        <div class="bar-label">${pkg.name}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="width: ${percentage}%">
+                                <span class="bar-value">${pkg.value_score}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            } else {
+                html += '<p>No packages to display</p>';
+            }
+            
+            html += '</div></div>';
+            
+            // Cost Comparison
+            html += '<div class="chart-container"><h4>Cost Comparison</h4><div class="bar-chart">';
+            
+            if (analysis.sorted_packages.length > 0) {
+                const maxCost = Math.max(...analysis.sorted_packages.map(p => p.total_cost), 100);
+                analysis.sorted_packages.forEach(pkg => {
+                    const percentage = (pkg.total_cost / maxCost) * 100;
+                    html += `
+                    <div class="bar-item">
+                        <div class="bar-label">${pkg.name}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar cost-bar" style="width: ${percentage}%">
+                                <span class="bar-value">₹${pkg.total_cost}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            } else {
+                html += '<p>No packages to display</p>';
+            }
+            
+            html += '</div></div></div>';
+            return html;
+        }
+    </script>
+</body>
+</html>

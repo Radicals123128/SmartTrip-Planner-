@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTrip Planner - Greedy-based Travel Optimizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='optimizer.css') }}">
+</head>
+<body>
+    <header class="page-header">
+        <div class="container">
+            <h1>SmartTrip Planner - Greedy-based Travel Optimizer</h1>
+            <p>Find the perfect travel packages within your budget using algorithmic optimization</p>
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="form-container">
+            <h2>Travel Preferences</h2>
+            <form id="travel-form">
+                <div class="form-group">
+                    <label for="budget">Budget (in ₹)</label>
+                    <input type="number" id="budget" name="budget" min="1000" max="1000000" value="100000" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="days">Number of Days</label>
+                    <input type="number" id="days" name="days" min="1" max="30" value="7" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preferences">Preferred Activities (Optional)</label>
+                    <select id="preferences" name="preferences" multiple>
+                        <option value="Hiking">Hiking</option>
+                        <option value="Sightseeing">Sightseeing</option>
+                        <option value="Camping">Camping</option>
+                        <option value="Swimming">Swimming</option>
+                        <option value="Snorkeling">Snorkeling</option>
+                        <option value="Water Sports">Water Sports</option>
+                        <option value="Museum Tour">Museum Tour</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Food Tour">Food Tour</option>
+                        <option value="Camel Ride">Camel Ride</option>
+                        <option value="Stargazing">Stargazing</option>
+                        <option value="Desert Safari">Desert Safari</option>
+                    </select>
+                    <small>Hold Ctrl (Cmd on Mac) to select multiple activities</small>
+                </div>
+                
+                <button type="submit" class="submit-btn">Find Best Packages</button>
+            </form>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <p>Enter your travel preferences and click "Find Best Packages" to get started.</p>
+        </div>
+    </main>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
